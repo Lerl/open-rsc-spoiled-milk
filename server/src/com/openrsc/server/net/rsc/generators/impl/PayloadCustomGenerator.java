@@ -894,9 +894,15 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 								builder.writeByte((byte) (b.pinned[i] ? 1 : 0));
 							}
 						}
-					if (b.filterTabs != null) {
-						builder.writeByte((byte) b.filterTabs.length);
-						for (String filters : b.filterTabs) builder.writeString(filters);
+					if (b.filterTabs != null || b.itemTabs != null) {
+						builder.writeByte((byte) (b.filterTabs == null ? 0 : b.filterTabs.length));
+						if (b.filterTabs != null) {
+							for (String filters : b.filterTabs) builder.writeString(filters);
+						}
+					}
+					if (b.itemTabs != null) {
+						builder.writeByte((byte) b.activeItemTab);
+						for (int tab : b.itemTabs) builder.writeByte((byte) tab);
 					}
 					break;
 

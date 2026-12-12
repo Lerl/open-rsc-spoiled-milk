@@ -95,8 +95,43 @@ public final class BankItemGhostFixture {
 			client.endInventoryPress(-1, -1);
 			render(surface, () -> drawInventory.invoke(client, -15252, false));
 			check(!hasGhost(surface, client), "backpack release clears ghost");
+			checkManualBankTabs(client, bank, surface);
 		}
 		System.out.println("PASS: held item centered on the pointer in the bank and backpack in both desktop layouts");
+	}
+
+	private static void checkManualBankTabs(mudclient client, CustomBankInterface bank, MudClientGraphics surface) throws Exception {
+		client.setShowDialogBank(true);
+		bank.resetBank();
+		bank.addBank(0, ITEM_ID, 1, false);
+		bank.addBank(1, ITEM_ID, 1, false);
+		bank.receiveItemTabs(new int[]{0, 1}, 1, true);
+		bank.onRender();
+		Field displayed = field(CustomBankInterface.class, "visibleStock");
+		java.util.List<?> visible = (java.util.List<?>) displayed.get(bank);
+		check(visible.size() == 1 && field(visible.get(0).getClass(), "bankID").getInt(visible.get(0)) == 1,
+			"the selected tab displays the assigned bank slot");
+
+		Object tabStrip = field(CustomBankInterface.class, "itemTabs").get(bank);
+		ItemSlotGrid tabs = (ItemSlotGrid) field(tabStrip.getClass(), "hitBoxes").get(tabStrip);
+		positionPointer(client, tabs, 1);
+		check(bank.beginItemPress(client.mouseX, client.mouseY), "the custom tab captures a drag");
+		Thread.sleep(210);
+		movePointer(client);
+		render(surface, bank::onRender);
+		check(hasGhost(surface, client), "the tab's item icon follows its drag");
+		bank.endItemPress(-1, -1);
+		bank.onRender();
+
+		bank.receiveItemTabs(new int[]{0, 1}, 0, false);
+		bank.onRender();
+		visible = (java.util.List<?>) displayed.get(bank);
+		check(visible.size() == 2 && field(visible.get(0).getClass(), "bankID").getInt(visible.get(0)) == 1,
+			"All groups custom tab items ahead of the main tab");
+		bank.resetBank();
+		bank.addBank(0, ITEM_ID, 1, false);
+		bank.receiveItemTabs(null, 0, false);
+		client.setShowDialogBank(false);
 	}
 
 	private static void checkSlotPackets(mudclient client) throws Exception {

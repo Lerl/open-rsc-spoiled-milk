@@ -14255,6 +14255,11 @@ public final class mudclient implements Runnable {
 				packetHandler.getClientStream().newPacket(199);
 				packetHandler.getClientStream().bufferBits.putByte(36);
 				packetHandler.getClientStream().finishPacket();
+				if (S_WANT_CUSTOM_BANKS) {
+					packetHandler.getClientStream().newPacket(199);
+					packetHandler.getClientStream().bufferBits.putByte(37);
+					packetHandler.getClientStream().finishPacket();
+				}
 				inventorySlotLayoutRequested = true;
 			}
 			if (!craftingTabsRegistered && usesCraftingInterfacePreview()) {

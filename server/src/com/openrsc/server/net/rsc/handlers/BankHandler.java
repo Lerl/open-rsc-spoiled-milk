@@ -91,7 +91,8 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 				}
 
 				if (payload.sourceSlot >= 0) {
-					player.getBank().depositItemFromInventorySlot(payload.sourceSlot, catalogID, payload.noted, amount);
+					player.getBank().depositItemFromInventorySlot(payload.sourceSlot, catalogID, payload.noted, amount,
+						player.getBank().supportsItemTabs() ? payload.depositTab : -1);
 				} else {
 					player.getBank().depositItemFromInventory(catalogID, amount, true);
 				}

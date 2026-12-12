@@ -23,6 +23,7 @@ import com.openrsc.server.content.cleric.ClericSpellDefinition;
 import com.openrsc.server.content.cleric.runtime.ClericSupportCasting;
 import com.openrsc.server.event.rsc.PluginTask;
 import com.openrsc.server.event.rsc.PluginTickEvent;
+import com.openrsc.server.model.container.Bank;
 import com.openrsc.server.model.container.BankFilterTabs;
 import com.openrsc.server.model.container.Inventory;
 import com.openrsc.server.model.container.Item;
@@ -169,6 +170,18 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				if (QuestCompletionPresentation.enabled() && player.isUsingCustomClient()) {
 					player.setAttribute(QuestCompletionPresentation.CLIENT_ATTRIBUTE, true);
 				}
+				break;
+			case BANK_ITEM_TABS:
+				if (player.isUsingCustomClient() && player.getConfig().WANT_CUSTOM_BANKS) {
+					player.setAttribute(Bank.ITEM_TABS_CLIENT_ATTRIBUTE, true);
+					if (player.accessingBank()) ActionSender.showBank(player);
+				}
+				break;
+			case BANK_SELECT_ITEM_TAB:
+			case BANK_MOVE_ITEM_TO_TAB:
+			case BANK_COLLAPSE_ITEM_TAB:
+			case BANK_SWAP_ITEM_TABS:
+				handleBankItemTab(player, option, payload);
 				break;
 			case BANK_FILTER_TABS:
 				if (player.isUsingCustomClient() && player.getConfig().WANT_CUSTOM_BANKS) {
@@ -431,6 +444,29 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 		player.removeAttribute("production_context_item_uid");
 		ProductionMemory.clearNavigation(player);
 		ActionSender.hideProductionInterface(player, session.getType());
+	}
+
+	private void handleBankItemTab(Player player, InterfaceOptions option, OptionsStruct payload) {
+		Bank bank = player.getBank();
+		if (!bank.supportsItemTabs() || !player.accessingBank() || BankHandler.bankInteractionBlocked(player)) return;
+		boolean changed;
+		switch (option) {
+			case BANK_SELECT_ITEM_TAB:
+				changed = bank.selectItemTab(payload.to);
+				break;
+			case BANK_MOVE_ITEM_TO_TAB:
+				changed = bank.moveItemToTab(payload.slot, payload.id, payload.to);
+				break;
+			case BANK_COLLAPSE_ITEM_TAB:
+				changed = bank.collapseItemTab(payload.to);
+				break;
+			case BANK_SWAP_ITEM_TABS:
+				changed = bank.swapItemTabs(payload.slot, payload.to);
+				break;
+			default:
+				return;
+		}
+		if (changed) ActionSender.showBank(player);
 	}
 
 	private void handleBankReorder(Player player, OptionsStruct payload, boolean insert) {

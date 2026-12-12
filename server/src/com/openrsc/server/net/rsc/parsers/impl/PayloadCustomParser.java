@@ -651,9 +651,11 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 					if (player.getConfig().WANT_CUSTOM_BANKS) {
 						if (opcode == OpcodeIn.BANK_WITHDRAW && packet.getReadableBytes() == 2) {
 							b.sourceSlot = packet.readUnsignedShort();
-						} else if (opcode == OpcodeIn.BANK_DEPOSIT && packet.getReadableBytes() == 3) {
+						} else if (opcode == OpcodeIn.BANK_DEPOSIT
+							&& (packet.getReadableBytes() == 3 || packet.getReadableBytes() == 4)) {
 							b.sourceSlot = packet.readUnsignedShort();
 							b.noted = packet.readByte() == 1;
+							if (packet.getReadableBytes() == 1) b.depositTab = packet.readUnsignedByte();
 						}
 					}
 				} else if (opcode == OpcodeIn.BANK_LOAD_PRESET || opcode == OpcodeIn.BANK_SAVE_PRESET) {
@@ -1035,6 +1037,20 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						os.slot = packet.readUnsignedByte();
 						os.name = packet.readString();
 						break;
+					case BANK_SELECT_ITEM_TAB:
+					case BANK_COLLAPSE_ITEM_TAB:
+						os.to = packet.readUnsignedByte();
+						break;
+					case BANK_SWAP_ITEM_TABS:
+						os.slot = packet.readUnsignedByte();
+						os.to = packet.readUnsignedByte();
+						break;
+					case BANK_MOVE_ITEM_TO_TAB:
+						os.slot = packet.readUnsignedShort();
+						os.id = packet.readUnsignedShort();
+						os.to = packet.readUnsignedByte();
+						break;
+					case BANK_ITEM_TABS:
 					case INVENTORY_SLOT_LAYOUT:
 					case ATTACK_POSES:
 					case TUTORIAL_REWARD_CLOSED:

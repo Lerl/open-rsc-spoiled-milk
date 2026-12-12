@@ -2177,7 +2177,10 @@ public class ActionSender {
 		struct.catalogIDs = new int[itemsInBank];
 		struct.amount = new int[itemsInBank];
 		struct.includesPinMetadata = includePins;
-		if (player.getAttribute(BankFilterTabs.CLIENT_ATTRIBUTE, false)) {
+		if (player.getBank().supportsItemTabs()) {
+			struct.itemTabs = player.getBank().itemTabMemberships(displaySlots);
+			struct.activeItemTab = player.getBank().activeItemTab();
+		} else if (player.getAttribute(BankFilterTabs.CLIENT_ATTRIBUTE, false)) {
 			struct.filterTabs = BankFilterTabs.load(player.getCache());
 		}
 		struct.pinned = new boolean[itemsInBank];

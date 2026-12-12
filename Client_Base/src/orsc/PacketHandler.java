@@ -5389,7 +5389,18 @@ public class PacketHandler {
 			int count = packetsIncoming.packetEnd < packetLength ? packetsIncoming.getUnsignedByte() : 0;
 			String[] filterTabs = new String[count];
 			for (int i = 0; i < count; i++) filterTabs[i] = packetsIncoming.readString();
-			mc.getBank().receiveFilterTabs(filterTabs, opening);
+			int[] itemTabs = null;
+			int selectedTab = 0;
+			if (packetsIncoming.packetEnd < packetLength) {
+				selectedTab = packetsIncoming.getUnsignedByte();
+				itemTabs = new int[mc.getNewBankItemCount()];
+				for (int slot = 0; slot < itemTabs.length; slot++) {
+					int tab = packetsIncoming.getUnsignedByte();
+					itemTabs[slot] = tab <= 9 ? tab : 0;
+				}
+			}
+			mc.getBank().receiveItemTabs(itemTabs, selectedTab <= 9 ? selectedTab : 0, opening);
+			if (itemTabs == null) mc.getBank().receiveFilterTabs(filterTabs, opening);
 			mc.getBank().calculateWealth();
 		}
 
